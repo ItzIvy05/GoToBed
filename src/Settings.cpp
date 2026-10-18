@@ -10,8 +10,7 @@ namespace Gotobed {
             auto size = REX::W32::GetModuleFileNameW(nullptr, buf.data(), static_cast<std::uint32_t>(buf.size()));
 
             if (size == 0 || size == buf.size()) {
-                REX::ERROR("error getting settings path: {}", REX::W32::GetLastError());
-                return "";
+                return {};
             }
 
             return std::filesystem::path(buf.data()).replace_filename(L"Data\\SKSE\\Plugins\\gotobed.json");
@@ -24,21 +23,23 @@ namespace Gotobed {
     }
 
     void Settings::Read() {
+        auto path = GetSettingsPath();
+
+        if (path.empty() || !std::filesystem::exists(path)) {
+            return;
+        }
+
         try {
-            std::ifstream f(GetSettingsPath());
+            std::ifstream f(path);
             *this = json::parse(f).get<Settings>();
         } catch (json::exception& e) {
-            REX::ERROR("error reading settings: {}", e.what());
+            logger::error("error reading settings: {}", e.what());
         }
     }
 
     void Settings::Write() {
-        try {
-            std::ofstream f(GetSettingsPath());
-            f << std::setw(4) << json(*this);
-        } catch (json::exception& e) {
-            REX::ERROR("error writing settings: {}", e.what());
-        }
+        std::ofstream f(GetSettingsPath());
+        f << std::setw(4) << json(*this);
     }
 
     void to_json(json& a_json, Settings::Fixes const& a_fixes) {
@@ -46,7 +47,7 @@ namespace Gotobed {
     }
 
     void from_json(json const& a_json, Settings::Fixes& a_fixes) {
-        a_json.at("multipleMarkersReservation").get_to(a_fixes.multipleMarkersReservation);
+        a_fixes.multipleMarkersReservation = a_json.value("multipleMarkersReservation", a_fixes.multipleMarkersReservation);
     }
 
     void to_json(json& a_json, Settings::Features const& a_features) {
@@ -65,10 +66,10 @@ namespace Gotobed {
     }
 
     void from_json(json const& a_json, Settings::Keys& a_keys) {
-        a_json.at("sleep").get_to(a_keys.sleep);
-        a_json.at("sleepMod").get_to(a_keys.sleepMod);
-        a_json.at("serveTime").get_to(a_keys.serveTime);
-        a_json.at("serveTimeMod").get_to(a_keys.serveTimeMod);
+        a_keys.sleep = a_json.value("sleep", a_keys.sleep);
+        a_keys.sleepMod = a_json.value("sleepMod", a_keys.sleepMod);
+        a_keys.serveTime = a_json.value("serveTime", a_keys.serveTime);
+        a_keys.serveTimeMod = a_json.value("serveTimeMod", a_keys.serveTimeMod);
     }
 
     void to_json(json& a_json, Settings const& a_settings) {
@@ -78,11 +79,8 @@ namespace Gotobed {
     }
 
     void from_json(json const& a_json, Settings& a_settings) {
-        a_json.at("fixes").get_to(a_settings.fixes);
-        a_json.at("keys").get_to(a_settings.keys);
-
-        if (a_json.contains("features")) {
-            a_json.at("features").get_to(a_settings.features);
-        }
+        a_settings.fixes = a_json.value("fixes", a_settings.fixes);
+        a_settings.features = a_json.value("features", a_settings.features);
+        a_settings.keys = a_json.value("keys", a_settings.keys);
     }
 }

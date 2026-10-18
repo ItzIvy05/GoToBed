@@ -7,12 +7,13 @@
 namespace Gotobed {
     bool TESObjectREFR::SetMarkerReserved_Orig(std::uint32_t a_marker, RE::Actor* a_actor, bool a_reserved, bool a_ignoreUsed) {
         using func_t = decltype(&TESObjectREFR::SetMarkerReserved_Orig);
-        REL::Relocation<func_t> func{Offsets::TESObjectREFR::SetMarkerReserved};
+        REL::Relocation<func_t> func{Offsets::SetMarkerReserved};
         return func(this, a_marker, a_actor, a_reserved, a_ignoreUsed);
     }
 
     bool TESObjectREFR::SetMarkerReserved_Hook(std::uint32_t a_marker, RE::Actor* a_actor, bool a_reserved, bool a_ignoreUsed) {
-        auto middleHigh = a_actor->currentProcess->middleHigh;
+        auto process = a_actor ? a_actor->GetActorRuntimeData().currentProcess : nullptr;
+        auto middleHigh = process ? process->middleHigh : nullptr;
 
         if (middleHigh && middleHigh->reservationSlot != a_marker) {
             if (middleHigh->reservationSlot != 0xFFFFFFFF) {
@@ -26,14 +27,11 @@ namespace Gotobed {
     }
 
     void TESObjectREFR::InstallHooks() {
-        auto& settings = Settings::Get();
-
-        if (!settings.fixes.multipleMarkersReservation) {
+        if (!Settings::Get().fixes.multipleMarkersReservation) {
             return;
         }
 
-        auto site = Patch::FindCallTo("multiple markers reservation", Offsets::BGSProcedureSitSleepExecState::ActivateTarget.address(), Offsets::TESObjectREFR::SetMarkerReserved.address());
-        REL::Relocation<std::uintptr_t> call{site};
+        REL::Relocation<std::uintptr_t> call{Patch::FindCallTo("multiple markers reservation", Offsets::ActivateTarget.address(), Offsets::SetMarkerReserved.address())};
         call.write_call<5>(&TESObjectREFR::SetMarkerReserved_Hook);
     }
 }

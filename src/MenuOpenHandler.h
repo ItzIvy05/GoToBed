@@ -6,8 +6,6 @@ namespace Gotobed {
         bool CanProcess_Hook(RE::InputEvent* a_event);
         bool ProcessButton_Orig(RE::ButtonEvent* a_event);
         bool ProcessButton_Hook(RE::ButtonEvent* a_event);
-        bool OnSleepButtonDown();
-        bool OnServeTimeButtonDown();
 
         static bool TryOpenSleepMenu();
         static bool TryOpenServeTimeQuestion();

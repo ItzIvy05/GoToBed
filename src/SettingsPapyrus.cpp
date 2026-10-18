@@ -7,54 +7,44 @@ namespace Gotobed::SettingsPapyrus {
         Settings::Get().Write();
     }
 
-    std::int32_t Keys_GetSleepKey(RE::StaticFunctionTag*) {
-        auto& settings = Settings::Get();
-        return settings.keys.sleep;
-    }
-
-    void Keys_SetSleepKey(RE::StaticFunctionTag*, std::int32_t a_key) {
-        auto& settings = Settings::Get();
-        settings.keys.sleep = a_key;
-    }
-
-    std::int32_t Keys_GetSleepModKey(RE::StaticFunctionTag*) {
-        auto& settings = Settings::Get();
-        return settings.keys.sleepMod;
-    }
-
-    void Keys_SetSleepModKey(RE::StaticFunctionTag*, std::int32_t a_key) {
-        auto& settings = Settings::Get();
-        settings.keys.sleepMod = a_key;
-    }
-
-    std::int32_t Keys_GetServeTimeKey(RE::StaticFunctionTag*) {
-        auto& settings = Settings::Get();
-        return settings.keys.serveTime;
-    }
-
-    void Keys_SetServeTimeKey(RE::StaticFunctionTag*, std::int32_t a_key) {
-        auto& settings = Settings::Get();
-        settings.keys.serveTime = a_key;
-    }
-
-    std::int32_t Keys_GetServeTimeModKey(RE::StaticFunctionTag*) {
-        auto& settings = Settings::Get();
-        return settings.keys.serveTimeMod;
-    }
-
-    void Keys_SetServeTimeModKey(RE::StaticFunctionTag*, std::int32_t a_key) {
-        auto& settings = Settings::Get();
-        settings.keys.serveTimeMod = a_key;
-    }
-
     bool Features_GetAutoSleepMenu(RE::StaticFunctionTag*) {
-        auto& settings = Settings::Get();
-        return settings.features.autoSleepMenu;
+        return Settings::Get().features.autoSleepMenu;
     }
 
     void Features_SetAutoSleepMenu(RE::StaticFunctionTag*, bool a_enabled) {
-        auto& settings = Settings::Get();
-        settings.features.autoSleepMenu = a_enabled;
+        Settings::Get().features.autoSleepMenu = a_enabled;
+    }
+
+    std::int32_t Keys_GetSleepKey(RE::StaticFunctionTag*) {
+        return Settings::Get().keys.sleep;
+    }
+
+    void Keys_SetSleepKey(RE::StaticFunctionTag*, std::int32_t a_key) {
+        Settings::Get().keys.sleep = a_key;
+    }
+
+    std::int32_t Keys_GetSleepModKey(RE::StaticFunctionTag*) {
+        return Settings::Get().keys.sleepMod;
+    }
+
+    void Keys_SetSleepModKey(RE::StaticFunctionTag*, std::int32_t a_key) {
+        Settings::Get().keys.sleepMod = a_key;
+    }
+
+    std::int32_t Keys_GetServeTimeKey(RE::StaticFunctionTag*) {
+        return Settings::Get().keys.serveTime;
+    }
+
+    void Keys_SetServeTimeKey(RE::StaticFunctionTag*, std::int32_t a_key) {
+        Settings::Get().keys.serveTime = a_key;
+    }
+
+    std::int32_t Keys_GetServeTimeModKey(RE::StaticFunctionTag*) {
+        return Settings::Get().keys.serveTimeMod;
+    }
+
+    void Keys_SetServeTimeModKey(RE::StaticFunctionTag*, std::int32_t a_key) {
+        Settings::Get().keys.serveTimeMod = a_key;
     }
 
     bool RegisterFunctions(RE::BSScript::IVirtualMachine* a_vm) {

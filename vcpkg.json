@@ -1,13 +1,19 @@
 ﻿{
+  "$schema": "https://raw.githubusercontent.com/microsoft/vcpkg-tool/main/docs/vcpkg.schema.json",
   "name": "gotobed",
-  "version-string": "2.1.0",
-  "description": "",
-  "homepage": "",
-  "license": "GPL-3.0-or-later",
+  "version-string": "3.0.0.0",
   "dependencies": [
-    "commonlib-shared",
-    "nlohmann-json",
-    "spdlog"
+    {
+      "name": "fmt",
+      "version>=": "12.1.0"
+    },
+    {
+      "name": "spdlog",
+      "version>=": "1.16.0"
+    },
+    "rapidcsv",
+    "directxtk",
+    "nlohmann-json"
   ],
   "builtin-baseline": "ee12231b20c95013c6638d845d04c91559a1d1ff"
 }

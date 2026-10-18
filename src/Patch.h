@@ -3,9 +3,13 @@
 namespace Gotobed::Patch {
     constexpr std::size_t SCAN_RANGE = 0x800;
 
-    template <REX::TStaticString S>
+    [[noreturn]] inline void Fail(std::string_view a_name, std::uintptr_t a_func, std::string_view a_what, std::size_t a_count) {
+        SKSE::stl::report_and_fail(std::format("{}: expected 1 {} in function at +{:X}, found {}. Game {} is not supported.", a_name, a_what, a_func - REL::Module::get().base(), a_count, REL::Module::get().version().string()));
+    }
+
+    template <SKSE::stl::nttp::string S>
     std::uintptr_t FindUnique(std::string_view a_name, std::uintptr_t a_func) {
-        auto pattern = REL::Pattern<S>();
+        auto pattern = REL::make_pattern<S>();
         std::uintptr_t found = 0;
         std::size_t count = 0;
 
@@ -17,13 +21,13 @@ namespace Gotobed::Patch {
         }
 
         if (count != 1) {
-            REX::FAIL("{}: expected 1 pattern match in function at {:X}, found {}. This game version is not supported.", a_name, a_func, count);
+            Fail(a_name, a_func, "pattern match", count);
         }
 
         return found;
     }
 
-    template <REX::TStaticString S, std::ptrdiff_t TARGET, class T>
+    template <SKSE::stl::nttp::string S, std::ptrdiff_t TARGET, class T>
     void Write(std::string_view a_name, std::uintptr_t a_func, T a_value) {
         REL::Relocation<std::uintptr_t> site{FindUnique<S>(a_name, a_func) + TARGET};
         site.write(a_value);
@@ -36,26 +40,16 @@ namespace Gotobed::Patch {
         for (std::size_t i = 0; i < SCAN_RANGE; ++i) {
             auto at = a_func + i;
 
-            if (*reinterpret_cast<const std::uint8_t*>(at) != 0xE8) {
-                continue;
-            }
-
-            auto displacement = *reinterpret_cast<const std::int32_t*>(at + 1);
-
-            if (at + 5 + displacement == a_target) {
+            if (*reinterpret_cast<const std::uint8_t*>(at) == 0xE8 && at + 5 + *reinterpret_cast<const std::int32_t*>(at + 1) == a_target) {
                 found = at;
                 ++count;
             }
         }
 
         if (count != 1) {
-            REX::FAIL("{}: expected 1 call in function at {:X}, found {}. This game version is not supported.", a_name, a_func, count);
+            Fail(a_name, a_func, "call", count);
         }
 
         return found;
-    }
-
-    inline std::uintptr_t GetVfunc(std::uintptr_t a_vtbl, std::size_t a_idx) {
-        return *reinterpret_cast<const std::uintptr_t*>(a_vtbl + sizeof(void*) * a_idx);
     }
 }
