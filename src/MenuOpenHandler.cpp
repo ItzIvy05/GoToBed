@@ -55,7 +55,7 @@ namespace Gotobed {
             auto sYes = settings->GetSetting("sYes")->GetString();
             auto sNo = settings->GetSetting("sNo")->GetString();
 
-            RE::MessageBoxMenu::Create(sServeSentenceQuestion, ServeSentenceCallback, 1, 0x19, 4, sYes, sNo);
+            RE::MessageBoxMenu::Create(sServeSentenceQuestion, ServeSentenceCallback, 1, RE::WARNING_TYPES::kInGameMessage, RE::UI_DEPTH_PRIORITY::kGameMessage, sYes, sNo);
         }
     }
 

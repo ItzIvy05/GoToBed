@@ -5,33 +5,35 @@
 
 namespace Gotobed::AutoSleepMenu {
     namespace {
-        constexpr std::uint32_t TIMEOUT_MS = 20000;
+        std::atomic<bool> pending = false;
 
-        bool watching = false;
-        std::uint32_t startTime = 0;
-
-        void Poll() {
-            auto sitSleepState = RE::PlayerCharacter::GetSingleton()->AsActorState()->GetSitSleepState();
-
-            if (RE::GetDurationOfApplicationRunTime() - startTime > TIMEOUT_MS || sitSleepState == RE::SIT_SLEEP_STATE::kIsSitting) {
-                watching = false;
+        void OpenMenu() {
+            if (RE::PlayerCharacter::GetSingleton()->AsActorState()->GetSitSleepState() != RE::SIT_SLEEP_STATE::kIsSleeping) {
                 return;
             }
 
-            if (sitSleepState == RE::SIT_SLEEP_STATE::kIsSleeping && (MenuOpenHandler::TryOpenServeTimeQuestion() || MenuOpenHandler::TryOpenSleepMenu())) {
-                watching = false;
-                return;
+            if (!MenuOpenHandler::TryOpenServeTimeQuestion()) {
+                MenuOpenHandler::TryOpenSleepMenu();
+            }
+        }
+
+        bool SetSitSleepState(RE::ActorState* a_this, RE::SIT_SLEEP_STATE a_state);
+        REL::Relocation<decltype(&SetSitSleepState)> setSitSleepState;
+
+        bool SetSitSleepState(RE::ActorState* a_this, RE::SIT_SLEEP_STATE a_state) {
+            auto result = setSitSleepState(a_this, a_state);
+
+            if (pending.exchange(false) && a_state == RE::SIT_SLEEP_STATE::kIsSleeping) {
+                SKSE::GetTaskInterface()->AddTask(OpenMenu);
             }
 
-            SKSE::GetTaskInterface()->AddTask(Poll);
+            return result;
         }
 
         struct FurnitureHandler : public RE::BSTEventSink<RE::TESFurnitureEvent> {
             RE::BSEventNotifyControl ProcessEvent(const RE::TESFurnitureEvent* a_event, RE::BSTEventSource<RE::TESFurnitureEvent>*) override {
-                if (a_event && !watching && Settings::Get().features.autoSleepMenu && a_event->actor.get() == RE::PlayerCharacter::GetSingleton() && a_event->type.get() == RE::TESFurnitureEvent::FurnitureEventType::kEnter) {
-                    watching = true;
-                    startTime = RE::GetDurationOfApplicationRunTime();
-                    SKSE::GetTaskInterface()->AddTask(Poll);
+                if (a_event && Settings::Get().features.autoSleepMenu && a_event->actor.get() == RE::PlayerCharacter::GetSingleton() && a_event->type.get() == RE::TESFurnitureEvent::FurnitureEventType::kEnter) {
+                    pending = true;
                 }
 
                 return RE::BSEventNotifyControl::kContinue;
@@ -42,6 +44,8 @@ namespace Gotobed::AutoSleepMenu {
     }
 
     void Install() {
+        REL::Relocation<std::uintptr_t> vtbl{RE::VTABLE_PlayerCharacter[6]};
+        setSitSleepState = vtbl.write_vfunc(0x14, SetSitSleepState);  // ActorState::SetSitSleepState
         RE::ScriptEventSourceHolder::GetSingleton()->AddEventSink<RE::TESFurnitureEvent>(&furnitureHandler);
     }
 }
